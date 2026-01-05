@@ -1,0 +1,65 @@
+pipeline:
+  name: "mac_youtube_comment_pipeline"
+  version: "2.0"
+
+input:
+  targets:
+    mode: csv  # csv | ranking | [csv, ranking]
+    csv:
+      path: target.csv
+      handle_column: handle
+      channel_id_column: channel_id
+      url_column: channel_url
+    ranking:
+      path: ranking.csv
+      channel_column: channel_id
+      handle_column: handle
+      rank_column: rank
+      top_n: 50
+      ascending: true
+    overrides:
+      add: []
+      exclude: []
+
+collection:
+  api_key_file: data_collection/api.txt
+  videos_per_channel: 50
+  sort_by: popularity  # date | popularity
+  include_replies: false
+  max_comments_per_video: 500
+  max_replies_per_thread: 100
+  comment_batch_size: 500
+  request_pause_seconds: 0.1
+  retry:
+    max_attempts: 3
+    backoff_seconds: 2
+
+filters:
+  channels:
+    min_subscriber_count: null
+    max_subscriber_count: null
+  videos:
+    min_view_count: null
+    max_view_count: null
+    min_comment_count: null
+    published_after: null
+    published_before: null
+    require_comments: true
+  comments:
+    min_like_count: null
+    min_length: null
+
+output:
+  base_dir: data/dump
+  channels_file: channels.csv
+  videos_file: videos.csv
+  comments_file: comments.csv
+
+vectorization:
+  enabled: true
+  model_name: cl-nagoya/ruri-v3-310m
+  batch_size: 128
+  chunk_size: 5000
+  normalize: true
+  device: auto
+  embeddings_file: comment_embeddings.feather

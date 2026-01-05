@@ -1,0 +1,59 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# Test & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & temp
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+
+# OS/Editor
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.idea/
+.vscode/
+*.swp
+*~
+
+# Data outputs
+data/dump*/
+data/raw/
+data/processed/
+data/csv/
+data/feather/
+data/parquet/
+data_collection/output/
+
+# Secrets / local configs
+data_collection/api.txt
+config/ranking.csv
+config/pipeline_config.test.yaml
+*.env
+.env
+*.key
+secrets/
+.claude/

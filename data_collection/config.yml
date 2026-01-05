@@ -1,0 +1,219 @@
+# YouTube Comment Analysis - Enhanced Configuration
+# 拡張されたYouTubeコメント収集システムの設定ファイル
+
+# 基本収集設定
+collection_mode: "handle"  # handle, category, search, search_with_tags, query
+
+# 入力設定 - 収集モードに応じて使用
+input:
+  # ハンドルネームリスト（CSVファイル）
+  handlename_file: "handlename.csv"
+  
+  # カテゴリ番号（YouTube Video Category ID）
+  # 1: Film & Animation, 2: Autos & Vehicles, 10: Music, 15: Pets & Animals, 
+  # 17: Sports, 19: Travel & Events, 20: Gaming, 22: People & Blogs, 
+  # 23: Comedy, 24: Entertainment, 25: News & Politics, 26: Howto & Style, 
+  # 27: Education, 28: Science & Technology
+  category_id: 10  # Music
+  
+  # 検索クエリ
+  search_query: "日本の音楽"  # 例: "日本の音楽", "ライブ演奏", "カバー曲"
+  
+  # 検索タグ（複数指定可能）- search_with_tagsモードで使用
+  search_tags:
+    - "音楽"
+    - "ライブ"
+    - "オフィシャル"
+    - "カバー"
+    - "弾き語り"
+
+# 収集パラメータ
+collection:
+  # 1チャンネルあたりの対象動画数
+  videos_per_channel: 50
+  
+  # 動画取得時のソート規則
+  sort_by: "new"  # new: 新しい順, popular: 人気順（再生数順）
+  
+  # 動画あたりの最大コメント数
+  max_comments_per_video: 1000
+  
+  # 並行処理設定
+  batch_size: 50  # API呼び出しのバッチサイズ
+  
+  # 進行保存間隔（秒）
+  save_interval: 1800  # 30分
+
+# フィルタリング閾値
+filtering:
+  # チャンネル登録者数の閾値
+  min_subscriber_count: 1000     # 最小登録者数
+  max_subscriber_count: null     # 最大登録者数（null = 制限なし）
+  
+  # 動画再生数の閾値  
+  min_view_count: 10000          # 最小再生数
+  max_view_count: null           # 最大再生数（null = 制限なし）
+  
+  # 動画公開日フィルタ
+  published_after: null          # 例: "2023-01-01T00:00:00Z"
+  published_before: null         # 例: "2024-12-31T23:59:59Z"
+  
+  # コメント有効性チェック
+  require_comments: true         # コメントが無効な動画を除外
+
+# タグ設定
+tags:
+  # 対象となるタグ（動画のタグでフィルタリング）
+  target_tags:
+    - "music"
+    - "official"
+    - "live"
+    - "cover"
+    - "acoustic"
+    - "piano"
+    - "guitar"
+  
+  # 除外するタグ
+  exclude_tags:
+    - "remix"
+    - "unofficial"
+    - "reaction"
+
+# 動画選択方式の設定
+video_selection:
+  # 動画選択戦略
+  # - specific_videos: 特定動画のコメント取得（検索結果の動画そのもの）
+  # - channel_popular: チャンネル主の人気動画x件を取得
+  strategy: "specific_videos"  # specific_videos, channel_popular
+  
+  # channel_popular戦略の場合のみ有効
+  popular_video_count: 10      # チャンネルから取得する人気動画数
+  popular_sort_method: "view_count"  # view_count, like_count, comment_count
+
+# 出力設定
+output:
+  # 出力ディレクトリの基本設定
+  base_output_dir: "./output"
+  
+  # 検索条件別フォルダ作成（常にtrue）
+  create_condition_folder: true
+  
+  # フォルダ命名規則
+  folder_naming:
+    use_timestamp: true           # タイムスタンプを含める
+    use_search_terms: true        # 検索語を含める
+    max_folder_name_length: 100   # フォルダ名の最大長
+  
+  # CSVファイル設定（datamap.txtに準拠）
+  csv_files:
+    channels: "artist_channels.csv"
+    videos: "videos.csv"
+    comments: "comments.csv"
+  
+  # エンコーディング
+  encoding: "utf-8"
+
+# API設定
+api:
+  # APIキーファイル
+  key_file: "api.txt"
+  
+  # クォータ管理
+  daily_quota_limit: 10000
+  quota_warning_threshold: 0.9   # 90%で警告
+  
+  # レート制限
+  rate_limit:
+    requests_per_second: 10
+    burst_limit: 50
+
+# 地域・言語設定
+region:
+  # 地域コード（ISO 3166-1 alpha-2）
+  region_code: "JP"
+  
+  # 言語設定
+  relevance_language: "ja"
+  
+  # セーフサーチ
+  safe_search: "moderate"  # none, moderate, strict
+
+# 詳細オプション
+advanced:
+  # 動画収集方法（handle modeでの細かい制御）
+  video_collection_strategy: "channel_uploads"  # channel_uploads, channel_popular
+  
+  # 人気順取得時の拡張取得数（必要動画数の何倍まで取得してソートするか）
+  popular_sort_multiplier: 5
+  
+  # 重複チェック
+  duplicate_check:
+    enabled: true
+    check_video_ids: true
+    check_comment_ids: true
+  
+  # エラーハンドリング
+  error_handling:
+    max_retries: 3
+    retry_delay: 5  # 秒
+    skip_on_error: true  # エラー時にスキップするか
+  
+  # キャッシュ設定
+  cache:
+    enabled: true
+    channel_cache_size: 1000
+    ttl: 3600  # 1時間
+
+# ログ設定
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_file: null  # ファイル指定時のみファイル出力
+  console_output: true
+
+# 使用例とプリセット設定
+presets:
+  # ハンドルネーム収集の例
+  handle_collection:
+    collection_mode: "handle"
+    collection:
+      videos_per_channel: 50
+      sort_by: "popular"
+    filtering:
+      min_subscriber_count: 10000
+      min_view_count: 50000
+    
+  # カテゴリ収集の例（音楽）
+  music_category:
+    collection_mode: "category"
+    input:
+      category_id: 10
+    collection:
+      videos_per_channel: 100
+      sort_by: "popular"
+    filtering:
+      min_view_count: 100000
+      
+  # 検索クエリ収集の例
+  search_collection:
+    collection_mode: "search"
+    input:
+      search_query: "弾き語り カバー"
+    collection:
+      videos_per_channel: 30
+      sort_by: "new"
+    filtering:
+      min_view_count: 10000
+      require_comments: true
+  
+  # 検索+タグ収集の例
+  search_with_tags:
+    collection_mode: "search_with_tags"
+    input:
+      search_query: "ライブ"
+      search_tags: ["音楽", "アコースティック"]
+    collection:
+      videos_per_channel: 40
+      sort_by: "popular"
+    filtering:
+      min_subscriber_count: 5000
+      min_view_count: 25000
